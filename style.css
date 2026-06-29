@@ -29,10 +29,18 @@ body {
 }
 .scroll-down:hover { background: #fff; color: #000; }
 
-/* BACKGROUND IMAGE SECTION */
+/* ANIMATED BACKGROUND SECTION */
 .bg-image-section {
   height: 70vh;
-  background: url("images/bg.jpg") center/cover no-repeat fixed;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 30%, #512b70 70%, #7b4397 100%);
+}
+
+.bg-image-section canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* GENERIC SECTIONS */
