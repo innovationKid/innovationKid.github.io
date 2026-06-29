@@ -1,19 +1,72 @@
 // Modal handling
+const appDetailModal = document.getElementById('app-detail-modal');
+const modalAppIcon = document.getElementById('modal-app-icon');
+const modalAppTitle = document.getElementById('modal-app-title');
+const modalAppDescription = document.getElementById('modal-app-description');
+const modalStoreLinks = document.getElementById('modal-store-links');
+
+function createStoreButton(src, alt, url) {
+  const link = document.createElement('a');
+  link.href = url || '#';
+  link.setAttribute('aria-label', alt);
+
+  if (url) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  } else {
+    link.addEventListener('click', e => e.preventDefault());
+  }
+
+  const image = document.createElement('img');
+  image.src = src;
+  image.alt = alt;
+  link.appendChild(image);
+
+  return link;
+}
+
+function closeAppModal() {
+  appDetailModal.style.display = 'none';
+  appDetailModal.setAttribute('aria-hidden', 'true');
+}
+
 document.querySelectorAll('.read-more').forEach(button => {
   button.addEventListener('click', () => {
-    const modal = document.getElementById(button.dataset.target);
-    modal.style.display = 'block';
+    const card = button.closest('.app-card');
+    const icon = card.querySelector('.app-icon');
+    const platform = card.dataset.platform;
+
+    modalAppIcon.src = icon.src;
+    modalAppIcon.alt = icon.alt;
+    modalAppTitle.textContent = card.querySelector('h3').textContent.trim();
+    modalAppDescription.textContent = card.querySelector('p').textContent.trim();
+    modalStoreLinks.replaceChildren();
+
+    if (platform === 'ios' || platform === 'both') {
+      modalStoreLinks.appendChild(createStoreButton('images/appstore.png', 'Download on the App Store', card.dataset.iosUrl));
+    }
+
+    if (platform === 'android' || platform === 'both') {
+      modalStoreLinks.appendChild(createStoreButton('images/playstore.png', 'Get it on Google Play', card.dataset.androidUrl));
+    }
+
+    appDetailModal.style.display = 'block';
+    appDetailModal.setAttribute('aria-hidden', 'false');
   });
 });
-document.querySelectorAll('.close').forEach(span => {
-  span.addEventListener('click', () => {
-    span.closest('.modal').style.display = 'none';
-  });
+
+document.querySelectorAll('.close').forEach(button => {
+  button.addEventListener('click', closeAppModal);
 });
+
 window.addEventListener('click', e => {
-  document.querySelectorAll('.modal').forEach(modal => {
-    if (e.target === modal) modal.style.display = 'none';
-  });
+  if (e.target === appDetailModal) closeAppModal();
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && appDetailModal.style.display === 'block') {
+    closeAppModal();
+  }
 });
 
 // Animated square rain background
